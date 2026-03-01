@@ -1,0 +1,21 @@
+-- Step 1: Aggregate total transaction amount per day
+WITH daily_totals AS (
+    SELECT 
+        DATE(transaction_time) AS transaction_date,
+        SUM(transaction_amount) AS total_amount
+    FROM transactions
+    GROUP BY DATE(transaction_time)
+)
+
+-- Step 2: Compute 3-day rolling average
+SELECT 
+    transaction_date,
+    total_amount,
+   
+        AVG(total_amount) OVER (
+            ORDER BY transaction_date
+            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        
+    ) AS rolling_3day_avg
+FROM daily_totals
+ORDER BY transaction_date;
